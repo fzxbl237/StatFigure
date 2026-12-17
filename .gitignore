@@ -1,0 +1,60 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / Rider / VS Code user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test / coverage results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+packages/
+
+# Publish outputs (AOT / single-file builds)
+publish/
+[Pp]ublish[Oo]utput/
+
+# Native / linker intermediates
+*.obj
+*.ilk
+*.pdb
+*.exp
+*.lib
+*.map
+*.a
+*.so
+*.dylib
+*.dll.config
+
+# WorkBuddy local workspace data
+.workbuddy-ai/
+
+# Misc
+*.tmp
+*.bak
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

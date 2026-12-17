@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>StatFigure.Charts.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StatFigure.Charts\StatFigure.Charts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\StatFigure.Core.Tests\Assets\adtte.xpt" Link="Assets\adtte.xpt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\StatFigure.Core.Tests\Assets\adrs.xpt" Link="Assets\adrs.xpt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\StatFigure.Core.Tests\Assets\adtr.xpt" Link="Assets\adtr.xpt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\StatFigure.Core.Tests\Assets\adsl.xpt" Link="Assets\adsl.xpt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,215 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StatFigure.App.ViewModels"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:charts="using:StatFigure.Charts"
+             x:Class="StatFigure.App.Views.ForestChartView"
+             x:DataType="vm:ForestChartViewModel">
+
+  <Grid Margin="24,20,24,22" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+
+    <!-- Header + toolbar -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="5">
+        <TextBlock Text="{Binding Eyebrow}" Classes="eyebrow" />
+        <WrapPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding Title}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="7" Padding="8,3"
+                  VerticalAlignment="Center" IsVisible="{Binding IsSupported}">
+            <TextBlock Text="自动生成" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+          </Border>
+        </WrapPanel>
+        <TextBlock Text="{Binding Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                   TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" IsVisible="{Binding IsSupported}">
+        <StackPanel Spacing="5">
+          <TextBlock Text="分析参数（PARAMCD）" Classes="field-label" />
+          <arc:Select ItemsSource="{Binding Parameters}"
+                      SelectedItem="{Binding SelectedParameter, Mode=TwoWay}"
+                      TextSelector="{x:Static vm:SelectText.Parameter}"
+                      Size="Small"
+                      Width="268" />
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+          <TextBlock Text="试验组" Classes="field-label" />
+          <arc:Select ItemsSource="{Binding GroupOptions}"
+                      SelectedItem="{Binding SelectedExperimental, Mode=TwoWay}"
+                      MinWidth="150"
+                      Width="150"
+                      Size="Small"
+                      MaxDropDownHeight="320" />
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+          <TextBlock Text="参照组" Classes="field-label" />
+          <arc:Select ItemsSource="{Binding GroupOptions}"
+                      SelectedItem="{Binding SelectedReference, Mode=TwoWay}"
+                      MinWidth="150"
+                      Width="150"
+                      Size="Small"
+                      MaxDropDownHeight="320" />
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+          <TextBlock Text="交互作用 P" Classes="field-label" />
+          <Border Classes="toggle-pill">
+            <arc:Switch Classes="toggle-pill"
+                        IsChecked="{Binding ShowInteractionP}"
+                        Content="{Binding ShowInteractionP, Converter={StaticResource ToggleText}, ConverterParameter='显示|隐藏'}" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+          <TextBlock Text="导出" Classes="field-label" />
+          <arc:DropdownMenu Label="导出" Icon="{x:Static arc:ArcIcons.Download}">
+            <arc:MenuEntry Header="导出为 SVG（矢量图）" Icon="{x:Static arc:ArcIcons.FileCode}" Click="OnExportSvgClick" />
+            <arc:MenuEntry Header="导出为 HTML（网页报告）" Icon="{x:Static arc:ArcIcons.FileText}" Click="OnExportHtmlClick" />
+            <arc:MenuEntry Header="导出为 PowerPoint（可编辑形状）" Icon="{x:Static arc:ArcIcons.FilePlay}" Click="OnExportPptxClick" />
+          </arc:DropdownMenu>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+
+    <!-- KPI cards -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="14" IsVisible="{Binding IsSupported}">
+
+      <Border Classes="kpi-card">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconUsers}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="受试者数" Classes="kpi-caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding TotalText}" Classes="kpi-value" />
+              <TextBlock Text="例" Classes="kpi-unit" />
+            </StackPanel>
+            <TextBlock Text="{Binding TotalSub}" Classes="kpi-sub" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="kpi-card">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Border Width="38" Height="38" CornerRadius="11" Background="#FDEBF3" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconPulse}" Stroke="#DB2777" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="事件数" Classes="kpi-caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding EventsText}" Classes="kpi-value" />
+              <TextBlock Text="例" Classes="kpi-unit" />
+            </StackPanel>
+            <TextBlock Text="{Binding EventsSub}" Classes="kpi-sub" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="2" Classes="kpi-card">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Border Width="38" Height="38" CornerRadius="11" Background="#F1EBFE" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconArrowRight}" Stroke="#7C3AED" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="风险比 (HR)" Classes="kpi-caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding HazardRatioText}" Classes="kpi-value" />
+            </StackPanel>
+            <TextBlock Text="{Binding HazardRatioSub}" Classes="kpi-sub" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="3" Classes="kpi-card">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconSparkle}" Stroke="#D97706" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Log-rank P" Classes="kpi-caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding LogRankText}" Classes="kpi-value" />
+            </StackPanel>
+            <TextBlock Text="{Binding LogRankSub}" Classes="kpi-sub" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Treatment-arm and subgroup dimension chips -->
+    <ItemsControl Grid.Row="2" ItemsSource="{Binding Summaries}" IsVisible="{Binding IsSupported}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ForestSummaryChip">
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="10" Padding="11,7" Margin="0,0,8,4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="8" Height="8" Fill="{Binding DotBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DetailText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Chart card -->
+    <Border Grid.Row="3" Classes="card" Padding="8,6,8,8" IsVisible="{Binding IsSupported}">
+      <Grid RowDefinitions="*,Auto">
+        <charts:ForestChart x:Name="Chart"
+                            Data="{Binding PlotData}"
+                            ShowInteractionP="{Binding ShowInteractionP}"
+                            EmptyLabel="{Binding EmptyLabel}"
+                            MinHeight="300" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="12,2,12,4">
+          <TextBlock Text="{Binding FooterLeft}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+          <TextBlock Grid.Column="1" Text="{Binding FooterRight}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="12,0,0,0" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Dataset that cannot drive a forest plot -->
+    <Border Grid.Row="1" Grid.RowSpan="3" Classes="card" IsVisible="{Binding !IsSupported}" VerticalAlignment="Top" Padding="26,24">
+      <StackPanel Spacing="14" MaxWidth="700" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconInfo}" Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="20" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="当前数据集暂不支持森林图" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{Binding DatasetKindText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{Binding UnsupportedMessage}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                   TextWrapping="Wrap" LineHeight="21" />
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="14,12">
+          <StackPanel Spacing="5">
+            <TextBlock Text="森林图所需数据集" Classes="field-label" />
+            <TextBlock Text="ADTTE · 包含 USUBJID、PARAMCD、数值型 AVAL、CNSR 及治疗组变量（TRTP / TRTA / ARM / TRT01P）；同时上传或同目录下的 adsl.xpt 会自动作为亚组变量（AGE、SEX、RACE、ECOG、分期、研究部分）的来源"
+                       FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="20" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

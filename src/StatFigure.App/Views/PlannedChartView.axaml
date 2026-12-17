@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StatFigure.App.ViewModels"
+             x:Class="StatFigure.App.Views.PlannedChartView"
+             x:DataType="vm:PlannedChartViewModel">
+
+  <Grid Margin="24,20,24,22">
+    <Border Classes="card" MaxWidth="680" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="36,32">
+      <StackPanel Spacing="14" HorizontalAlignment="Center">
+
+        <Border Width="64" Height="64" CornerRadius="18" Background="{Binding IconBackground}" HorizontalAlignment="Center">
+          <Path Data="{Binding IconGeometry}" Stroke="{Binding IconForeground}" StrokeThickness="1.6"
+                StrokeLineCap="Round" StrokeJoin="Round" Width="30" Height="30" Stretch="Uniform"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+          <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
+            <TextBlock Text="图表位已预留" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
+          </Border>
+        </StackPanel>
+
+        <TextBlock Text="{Binding EnglishTitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                   HorizontalAlignment="Center" Margin="0,-8,0,0" />
+
+        <TextBlock Text="{Binding Description}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" LineHeight="21" HorizontalAlignment="Center" />
+
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16,13" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="6">
+            <TextBlock Text="所需数据" Classes="field-label" />
+            <TextBlock Text="{Binding Requirement}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                       TextWrapping="Wrap" LineHeight="20" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16,13" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="7">
+            <TextBlock Text="规划能力" Classes="field-label" />
+            <ItemsControl ItemsSource="{Binding Highlights}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="该图表位已在导航与工作区中预留，后续接入时只需新增对应的视图模型与图表控件。"
+                   FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"
+                   TextAlignment="Center" MaxWidth="460" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,413 @@
+<arc:ArcWindow xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:StatFigure.App.ViewModels"
+               xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+               x:Class="StatFigure.App.Views.MainWindow"
+               x:DataType="vm:MainWindowViewModel"
+               Title="临床统计图表工作台"
+               Width="1440" Height="900"
+               MinWidth="1280" MinHeight="740"
+               WindowStartupLocation="Manual"
+               Background="{DynamicResource AppBackgroundBrush}">
+
+  <!-- Single header row: the Arc title bar carries the app icon/title plus the dataset status and upload action -->
+  <arc:ArcWindow.TitleBar>
+    <arc:TitleBar FontSize="14">
+      <arc:TitleBar.Icon>
+        <Border Width="18" Height="18" CornerRadius="5" Background="{DynamicResource AccentBrush}">
+          <Path Data="{StaticResource IconLogo}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </arc:TitleBar.Icon>
+      <arc:TitleBar.RightContent>
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+
+          <!-- Loaded dataset chip -->
+          <Border IsVisible="{Binding HasDataset}" VerticalAlignment="Center"
+                  Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="9" Padding="10,5">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DatasetFileName}" FontSize="12.5" FontWeight="Medium"
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                         MaxWidth="180" TextTrimming="CharacterEllipsis" />
+              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="7,2">
+                <TextBlock Text="{Binding DatasetBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+              <TextBlock Text="{Binding DatasetShapeText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <Border IsVisible="{Binding HasMarkerSource}" Background="{DynamicResource SuccessSoftBrush}" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding MarkerSourceChipText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <arc:Button Variant="Primary" Size="Small" Click="OnPickFileClick" IsEnabled="{Binding !IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Data="{StaticResource IconUpload}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                    Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" />
+              <TextBlock Text="上传 XPT 文件" VerticalAlignment="Center" />
+            </StackPanel>
+          </arc:Button>
+        </StackPanel>
+      </arc:TitleBar.RightContent>
+    </arc:TitleBar>
+  </arc:ArcWindow.TitleBar>
+
+  <!-- Body -->
+  <Grid ColumnDefinitions="292,*">
+
+      <!-- Sidebar -->
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="16,18,16,16" Spacing="10">
+
+            <TextBlock Text="数据源" Classes="section-label" Margin="4,0,0,2" />
+
+            <!-- Drop zone -->
+            <arc:Button Classes="dropzone" Variant="Ghost" Click="OnPickFileClick" IsVisible="{Binding !HasDataset}" IsEnabled="{Binding !IsBusy}">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
+                  <Path Data="{StaticResource IconUpload}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
+                        StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="点击或拖拽上传 XPT 文件" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="支持 V5 / V8，可多选 ADTTE / ADTR / ADSL + ADRS" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </arc:Button>
+
+            <!-- Dataset card -->
+            <Border IsVisible="{Binding HasDataset}" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="13">
+              <StackPanel Spacing="11">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="1">
+                  <Border Grid.RowSpan="2" Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                    <Path Data="{StaticResource IconFile}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeJoin="Round" Width="18" Height="18" Stretch="Uniform"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DatasetFileName}" FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <Border Grid.Row="0" Grid.Column="2" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="7,3" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DatasetBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding DatasetLabel}" FontSize="11.5"
+                             Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxLines="2" LineHeight="16" />
+                </Grid>
+
+                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="4,9">
+                  <Grid ColumnDefinitions="*,*,*">
+                    <StackPanel Spacing="1" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding DatasetRowCountText}" FontSize="15" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                      <TextBlock Text="观测行" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="1" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding DatasetColumnCountText}" FontSize="15" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                      <TextBlock Text="变量列" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="1" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding DatasetSizeText}" FontSize="15" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                      <TextBlock Text="文件大小" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- All parsed files so multi-file pairing is visible -->
+                <StackPanel Spacing="6" IsVisible="{Binding HasLoadedDatasetList}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="已加载数据集" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding LoadedDatasetCountText}" FontSize="10.5"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding LoadedDatasets}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DatasetFileItem">
+                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="9" Padding="9,7">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Ellipse Width="6" Height="6" Fill="{Binding IndicatorBrush}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding FileName}" FontSize="12" FontWeight="Medium"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding DetailText}" FontSize="10.5"
+                                         Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Border Grid.Column="2" Background="{Binding BadgeBackground}" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding BadgeForeground}" />
+                            </Border>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding DatasetKindDisplay}" FontSize="11.5" Foreground="{DynamicResource SuccessBrush}"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <arc:Button Grid.Column="1" Classes="link" Variant="Text" Content="更换文件" Click="OnPickFileClick" IsEnabled="{Binding !IsBusy}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Cohort filter (Excel-style column conditions) and grouping variable -->
+            <Border IsVisible="{Binding HasDataset}" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="13">
+              <StackPanel Spacing="9">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="人群筛选" FontSize="12.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                  <arc:Button Grid.Column="1" Classes="link" Variant="Text" Content="清除全部"
+                              Command="{Binding Cohort.ClearConditionsCommand}" IsVisible="{Binding Cohort.IsFiltered}" />
+                </Grid>
+
+                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="9" Padding="9,7">
+                  <TextBlock Text="{Binding Cohort.SummaryText}" FontSize="11.5"
+                             Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- Active conditions -->
+                <ItemsControl ItemsSource="{Binding Cohort.Conditions}" IsVisible="{Binding Cohort.HasConditions}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CohortConditionItem">
+                      <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="8,4,4,4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                          <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"
+                                     TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <arc:Button Grid.Column="1" Classes="link" Variant="Text" Content="×"
+                                      CommandParameter="{Binding}" Click="OnRemoveConditionClick" Padding="4,0" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="添加筛选条件（多个条件为 AND 关系）" FontSize="11" FontWeight="Medium"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="列" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <arc:Select ItemsSource="{Binding Cohort.Columns}"
+                              SelectedItem="{Binding Cohort.SelectedColumn, Mode=TwoWay}"
+                              TextSelector="{x:Static vm:SelectText.CohortColumn}"
+                              Size="Small" MinWidth="210" HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="条件" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <arc:Select ItemsSource="{Binding Cohort.Operators}"
+                              SelectedItem="{Binding Cohort.SelectedOperator, Mode=TwoWay}"
+                              TextSelector="{x:Static vm:SelectText.CohortOperator}"
+                              Size="Small" MinWidth="210" HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <!-- Value list for In / NotIn (Excel-style checkboxes with counts) -->
+                <StackPanel Spacing="4" IsVisible="{Binding Cohort.ShowValueList}">
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                    <TextBlock Text="取值（可多选）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                               VerticalAlignment="Center" />
+                    <arc:Button Grid.Column="1" Classes="link" Variant="Text" Content="全选" Padding="4,0"
+                                Command="{Binding Cohort.SelectAllValuesCommand}" />
+                    <arc:Button Grid.Column="2" Classes="link" Variant="Text" Content="清空" Padding="4,0"
+                                Command="{Binding Cohort.ClearSelectedValuesCommand}" />
+                  </Grid>
+                  <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                          BorderThickness="1" CornerRadius="8" Padding="6,4">
+                    <ScrollViewer MaxHeight="132" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding Cohort.DistinctValues}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Spacing="1" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CohortValueItem">
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" MinHeight="24" Padding="4,0">
+                              <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </CheckBox>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </Border>
+                </StackPanel>
+
+                <!-- Single value / numeric range inputs -->
+                <TextBox Text="{Binding Cohort.ValueText, Mode=TwoWay}" PlaceholderText="{Binding Cohort.ValueWatermark}"
+                         IsVisible="{Binding Cohort.ShowValueInput}" FontSize="12" MinHeight="32" />
+                <TextBox Text="{Binding Cohort.Value2Text, Mode=TwoWay}" PlaceholderText="{Binding Cohort.Value2Watermark}"
+                         IsVisible="{Binding Cohort.ShowSecondInput}" FontSize="12" MinHeight="32" />
+
+                <TextBlock Text="{Binding Cohort.HintText}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                           TextWrapping="Wrap" />
+
+                <arc:Button Variant="Primary" Size="Small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding Cohort.AddConditionCommand}" IsEnabled="{Binding Cohort.CanAddCondition}">
+                  <TextBlock Text="添加筛选条件" />
+                </arc:Button>
+
+                <TextBlock Text="当前筛选未命中任何受试者，请调整或清除筛选条件。" FontSize="11.5"
+                           Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                           IsVisible="{Binding Cohort.HasEmptyResult}" />
+              </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding HasDataset}" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="13">
+              <StackPanel Spacing="8">
+                <TextBlock Text="分组变量" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <arc:Select ItemsSource="{Binding Cohort.GroupVariables}"
+                            SelectedItem="{Binding Cohort.SelectedGroupVariable, Mode=TwoWay}"
+                            TextSelector="{x:Static vm:SelectText.GroupVariable}"
+                            Size="Small" MinWidth="210" HorizontalAlignment="Stretch" />
+                <TextBlock Text="所有图表按该变量分组；默认自动识别治疗组变量（TRTP / TRTA / ARM 等），也可指定性别、年龄、分期等任意列。"
+                           FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="16" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Text="统计图表" Classes="section-label" Margin="4,10,0,2" />
+
+            <ItemsControl ItemsSource="{Binding ChartSlots}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChartSlotViewModel">
+                  <arc:Button Classes="slot" Variant="Ghost" IsPressScaleEnabled="False" Classes.selected="{Binding IsSelected}" Click="OnSlotClick" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                      <Border Width="36" Height="36" CornerRadius="9" Background="{Binding IconBackground}">
+                        <Path Data="{Binding IconGeometry}" Stroke="{Binding IconForeground}" StrokeThickness="1.8"
+                              StrokeLineCap="Round" StrokeJoin="Round" Width="19" Height="19" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Border Grid.Column="2" Background="{Binding BadgeBackground}" CornerRadius="7" Padding="7,3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BadgeText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding BadgeForeground}" />
+                      </Border>
+                    </Grid>
+                  </arc:Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Margin="0,10,0,0" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="12,10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="扩展提示" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="泳池图、Kaplan-Meier 曲线、瀑布图、蜘蛛图、森林图与箱线图均已接入；可按同一图表插槽方式继续扩展新的统计图。" FontSize="11.5"
+                           Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="17" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Main workspace -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+
+        <ProgressBar Grid.Row="0" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="2"
+                     CornerRadius="0" Foreground="{DynamicResource AccentBrush}" Background="Transparent" />
+
+        <!-- Error banner -->
+        <Border Grid.Row="1" IsVisible="{Binding HasError}" Margin="24,16,24,0"
+                Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="14,10">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" FontSize="12.5" Foreground="{DynamicResource DangerBrush}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <arc:Button Grid.Column="2" Classes="link" Variant="Text" Content="关闭" Command="{Binding DismissErrorCommand}" Foreground="{DynamicResource DangerBrush}" />
+          </Grid>
+        </Border>
+
+        <!-- Active chart view (selected through DataTemplates in App.axaml) -->
+        <ContentControl Grid.Row="2" Content="{Binding CurrentChart}" IsVisible="{Binding HasCurrentChart}" />
+
+        <!-- Empty state -->
+        <Grid Grid.Row="2" IsVisible="{Binding !HasCurrentChart}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16" Margin="24,32">
+
+            <Border Width="404" Height="216" CornerRadius="18" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Padding="28,24"
+                    HorizontalAlignment="Center">
+              <Grid RowDefinitions="*,Auto" RowSpacing="10">
+                <StackPanel VerticalAlignment="Center" Spacing="12">
+                  <!-- Lane 1: event -->
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="24" Height="7" CornerRadius="3.5" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Height="11" Width="288" CornerRadius="5.5" Background="#2563EB" HorizontalAlignment="Left" />
+                  </Grid>
+                  <!-- Lane 2: censored -->
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="24" Height="7" CornerRadius="3.5" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                      <Border Height="11" Width="246" CornerRadius="5.5" Background="#2E0D9488" BorderBrush="#0D9488" BorderThickness="1.2" />
+                      <Path Data="M0,0 L7,4.5 L0,9 Z" Fill="#0D9488" Width="7" Height="9" Stretch="Uniform" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                  <!-- Lane 3: event -->
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="24" Height="7" CornerRadius="3.5" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Height="11" Width="208" CornerRadius="5.5" Background="#F59E0B" HorizontalAlignment="Left" />
+                  </Grid>
+                  <!-- Lane 4: censored -->
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="24" Height="7" CornerRadius="3.5" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                      <Border Height="11" Width="160" CornerRadius="5.5" Background="#2E2563EB" BorderBrush="#2563EB" BorderThickness="1.2" />
+                      <Path Data="M0,0 L7,4.5 L0,9 Z" Fill="#2563EB" Width="7" Height="9" Stretch="Uniform" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                  <!-- Lane 5: event -->
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="24" Height="7" CornerRadius="3.5" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Height="11" Width="116" CornerRadius="5.5" Background="#0D9488" HorizontalAlignment="Left" />
+                  </Grid>
+                </StackPanel>
+                <Border Grid.Row="1" Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="34,0,0,0" />
+              </Grid>
+            </Border>
+
+            <TextBlock Text="上传 XPT 文件，自动生成统计图表" FontSize="23" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="支持 SAS XPORT (V5 / V8) 格式的 ADaM 数据集。可一次选择或拖入多个文件（如 ADTTE + ADSL / ADRS，或 ADTR + ADRS），自动识别主数据集、标记来源与亚组来源，并生成泳池图、Kaplan-Meier 曲线、瀑布图、蜘蛛图、森林图与箱线图。"
+                       FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       TextAlignment="Center" MaxWidth="560" LineHeight="21" HorizontalAlignment="Center" />
+            <arc:Button Variant="Primary" Click="OnPickFileClick" HorizontalAlignment="Center" IsEnabled="{Binding !IsBusy}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Data="{StaticResource IconUpload}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                      Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" />
+                <TextBlock Text="选择 .xpt 文件（可多选）" VerticalAlignment="Center" />
+              </StackPanel>
+            </arc:Button>
+            <TextBlock Text="也可以将多个 .xpt 文件拖拽到窗口任意位置" FontSize="12"
+                       Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+  </Grid>
+</arc:ArcWindow>

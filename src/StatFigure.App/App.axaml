@@ -1,0 +1,48 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StatFigure.App.ViewModels"
+             xmlns:views="using:StatFigure.App.Views"
+             xmlns:converters="using:StatFigure.App.Converters"
+             x:Class="StatFigure.App.App"
+             RequestedThemeVariant="Light">
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:PoolPlotViewModel">
+      <views:PoolPlotView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:KmChartViewModel">
+      <views:KmChartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:WaterfallChartViewModel">
+      <views:WaterfallChartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SpiderChartViewModel">
+      <views:SpiderChartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ForestChartViewModel">
+      <views:ForestChartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BoxChartViewModel">
+      <views:BoxChartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlannedChartViewModel">
+      <views:PlannedChartView />
+    </DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <converters:ToggleTextConverter x:Key="ToggleText" />
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://StatFigure/Styles/Tokens.axaml" />
+        <ResourceInclude Source="avares://StatFigure/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://StatFigure/Styles/Controls.axaml" />
+  </Application.Styles>
+
+</Application>
